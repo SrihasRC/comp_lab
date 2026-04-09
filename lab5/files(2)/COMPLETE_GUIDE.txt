@@ -1,0 +1,230 @@
+SLR PARSER - COMPLETE GUIDE
+============================
+
+4 DIFFERENT IMPLEMENTATIONS PROVIDED:
+
+1. LEX + YACC (Basic)          - slr_fixed.y + slr_fixed.l
+2. LEX + YACC (With Table)     - slr_with_table.y + slr_with_table.l
+3. Pure C (Basic)              - slr_recursive_descent.c
+4. Pure C (With Table)         - slr_recursive_descent_table.c
+
+═══════════════════════════════════════════════════════════════
+
+VERSION 1: LEX + YACC (BASIC - REDUCTIONS ONLY)
+------------------------------------------------
+
+Files: slr_fixed.y, slr_fixed.l
+
+Compile:
+    lex slr_fixed.l
+    yacc -d slr_fixed.y
+    gcc lex.yy.c y.tab.c -o slr
+
+Run:
+    ./slr
+    Enter expression: id+id*id
+    [PRESS ENTER]
+
+Output:
+    Reduce F → id
+    Reduce T → F
+    Reduce E → T
+    Reduce F → id
+    Reduce T → F
+    Reduce F → id
+    Reduce T → T * F
+    Reduce E → E + T
+    Reduce S → E
+    ACCEPT
+
+═══════════════════════════════════════════════════════════════
+
+VERSION 2: LEX + YACC (WITH PARSING TABLE)
+-------------------------------------------
+
+Files: slr_with_table.y, slr_with_table.l
+
+Compile:
+    lex slr_with_table.l
+    yacc -d slr_with_table.y
+    gcc lex.yy.c y.tab.c -o slr_table
+
+Run:
+    ./slr_table
+    Enter expression: id+id*id
+    [PRESS ENTER]
+
+Output:
+    ╔════════╦══════════════════════════════╦══════════════════════════════╦═══════════════════════╗
+    ║  Step  ║           Stack              ║           Input              ║        Action         ║
+    ╠════════╬══════════════════════════════╬══════════════════════════════╬═══════════════════════╣
+    ║  0     ║  $                           ║  id+id*id                    ║                       ║
+    ║  1     ║  $ E                         ║  +id*id                      ║  Reduce F → id        ║
+    ...
+    ╚════════╩══════════════════════════════╩══════════════════════════════╩═══════════════════════╝
+
+═══════════════════════════════════════════════════════════════
+
+VERSION 3: PURE C (BASIC - REDUCTIONS ONLY)
+--------------------------------------------
+
+File: slr_recursive_descent.c
+
+Compile:
+    gcc slr_recursive_descent.c -o slr_c
+
+Run:
+    ./slr_c
+    Enter expression: id+id*id
+
+Output:
+    Reduce F → id
+    Reduce T → F
+    Reduce E → T
+    Reduce F → id
+    Reduce T → F
+    Reduce F → id
+    Reduce T → T * F
+    Reduce E → E + T
+    Reduce S → E
+    ACCEPT
+
+Features:
+    - No LEX/YACC dependency
+    - Recursive descent parser
+    - Shows only reductions
+    - Simple and clean output
+
+═══════════════════════════════════════════════════════════════
+
+VERSION 4: PURE C (WITH PARSING TABLE AND STACK)
+-------------------------------------------------
+
+File: slr_recursive_descent_table.c
+
+Compile:
+    gcc slr_recursive_descent_table.c -o slr_c_table
+
+Run:
+    ./slr_c_table
+    Enter expression: id+id*id
+
+Output:
+    ╔════════╦══════════════════════════════╦══════════════════════════════╦═══════════════════════╗
+    ║  Step  ║           Stack              ║           Input              ║        Action         ║
+    ╠════════╬══════════════════════════════╬══════════════════════════════╬═══════════════════════╣
+    ║  0     ║  $                           ║  id+id*id$                   ║  Initial              ║
+    ║  1     ║  $ id                        ║  +id*id$                     ║  Shift id             ║
+    ║  2     ║  $ id                        ║  +id*id$                     ║  Reduce F → id        ║
+    ║  3     ║  $ id                        ║  +id*id$                     ║  Reduce T → F         ║
+    ║  4     ║  $ id                        ║  +id*id$                     ║  Reduce E → T         ║
+    ║  5     ║  $ id +                      ║  id*id$                      ║  Shift +              ║
+    ║  6     ║  $ id + id                   ║  *id$                        ║  Shift id             ║
+    ║  7     ║  $ id + id                   ║  *id$                        ║  Reduce F → id        ║
+    ║  8     ║  $ id + id                   ║  *id$                        ║  Reduce T → F         ║
+    ║  9     ║  $ id + id *                 ║  id$                         ║  Shift *              ║
+    ║  10    ║  $ id + id * id              ║  $                           ║  Shift id             ║
+    ║  11    ║  $ id + id * id              ║  $                           ║  Reduce F → id        ║
+    ║  12    ║  $ id + id * id              ║  $                           ║  Reduce T → T * F     ║
+    ║  13    ║  $ id + id * id              ║  $                           ║  Reduce E → E + T     ║
+    ║  14    ║  $ id + id * id              ║  $                           ║  Reduce S → E         ║
+    ║  15    ║  $ id + id * id              ║  $                           ║  ACCEPT               ║
+    ╚════════╩══════════════════════════════╩══════════════════════════════╩═══════════════════════╝
+
+    === PARSING SUCCESSFUL ===
+
+Features:
+    - No LEX/YACC dependency
+    - Shows complete parsing table
+    - Displays stack and remaining input
+    - Shows shift and reduce actions
+    - Beautiful formatted output
+
+═══════════════════════════════════════════════════════════════
+
+GRAMMAR USED (All Versions):
+-----------------------------
+
+S  -> E
+E  -> E + T | T
+T  -> T * F | F
+F  -> ( E ) | id
+
+═══════════════════════════════════════════════════════════════
+
+TEST CASES:
+-----------
+
+Valid:
+    id
+    id+id
+    id*id
+    id+id*id
+    (id+id)*id
+    id+(id*id)
+    ((id))
+
+Invalid:
+    id++id
+    *id
+    id+
+    (id
+    id)
+
+═══════════════════════════════════════════════════════════════
+
+IMPORTANT NOTES:
+----------------
+
+1. For LEX/YACC versions:
+   - You MUST press ENTER after typing the expression
+   - The newline character is used as end-of-input marker
+   - Without pressing ENTER, parser waits forever
+
+2. For Pure C versions:
+   - Automatically processes input after you type
+   - No need to press ENTER multiple times
+   - Direct tokenization from string
+
+3. The keyword "id" represents an identifier (variable/number)
+   - Always use "id" in your input
+   - Don't use actual variable names like x, y, a, b
+
+4. Operators supported:
+   - + (addition)
+   - * (multiplication)  
+   - ( ) (parentheses for grouping)
+
+5. Operator precedence (handled automatically):
+   - * has higher precedence than +
+   - Parentheses override precedence
+
+═══════════════════════════════════════════════════════════════
+
+WHICH VERSION TO USE?
+----------------------
+
+Use Version 1 (LEX+YACC Basic) if:
+    - You want simplest yacc implementation
+    - Only need to see reductions
+    - Learning basic yacc/lex
+
+Use Version 2 (LEX+YACC Table) if:
+    - You need complete trace with table
+    - Want to see stack contents
+    - Debugging parser behavior
+    - Need professional output for reports
+
+Use Version 3 (Pure C Basic) if:
+    - Can't install LEX/YACC
+    - Want standalone C program
+    - Only need to see reductions
+    - Simplest possible implementation
+
+Use Version 4 (Pure C Table) if:
+    - Can't install LEX/YACC
+    - Need complete parsing trace
+    - Want beautiful formatted output
+    - Best for demonstrations/reports
+
+═══════════════════════════════════════════════════════════════

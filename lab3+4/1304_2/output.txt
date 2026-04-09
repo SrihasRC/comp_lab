@@ -1,0 +1,31 @@
+
+#include <stdio.h> is a preprocessor directive
+
+
+	int is a keyword 
+	main is an IDENTIFIER() {
+    
+	int is a keyword 
+	a is an IDENTIFIER 
+	= is an ASSIGNMENT OPERATOR 
+	5 is a NUMBER;
+    
+	int is a keyword 
+	b is an IDENTIFIER 
+	= is an ASSIGNMENT OPERATOR 
+	5 is a NUMBER;
+    
+	int is a keyword 
+	sum is an IDENTIFIER 
+	= is an ASSIGNMENT OPERATOR 
+	a is an IDENTIFIER + 
+	b is an IDENTIFIER;
+    
+	printf is an IDENTIFIER(
+	"Sum of a and b: %d" is a STRING, 
+	sum is an IDENTIFIER);
+
+    
+	return is a keyword 
+	0 is a NUMBER;
+}
